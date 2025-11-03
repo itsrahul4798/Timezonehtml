@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Timezone Comparison with Dates and Times</title>
+<link href="https://fonts.googleapis.com/css?family=Roboto:400,700&display=swap" rel="stylesheet" />
+<style>
+body {
+    background: #f6f7fb;
+    font-family: 'Roboto', sans-serif;
+    margin: 0;
+    padding: 0;
+}
+.date-header {
+    font-size: 0.8rem;
+    text-align: center;
+    margin-top: 10px;
+    color: #555;
+}
+.header {
+    margin-top: 10px;
+    margin-bottom: 20px;
+    font-size: 2rem;
+    color: #333;
+    font-weight: 700;
+    text-align: center;
+}
+.timezone-fixed {
+    position: sticky;
+    top: 0;
+    background: #f6f7fb;
+    z-index: 100;
+    padding-bottom: 10px;
+}
+.timezone-container {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+.tz-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(18, 48, 90, 0.11);
+    padding: 30px 24px;
+    text-align: center;
+    width: 200px;
+    transition: transform 0.2s;
+}
+.tz-card:hover {
+    transform: translateY(-3px) scale(1.03);
+}
+.tz-label {
+    font-size: 1.2rem;
+    color: #5585b5;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+.tz-time {
+    font-size: 2rem;
+    color: #222;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+.tz-date {
+    font-size: 0.85rem;
+    color: #777;
+    margin-bottom: 5px;
+    margin-top: -6px;
+}
+.tz-zone {
+    font-size: 0.95rem;
+    color: #888;
+    margin-top: 8px;
+}
+.table-section {
+    margin: 0 auto;
+    width: 90%;
+    max-width: 850px;
+    display: block;
+}
+.table-scroll-container {
+    max-height: 320px;
+    overflow-y: auto;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    box-shadow: 0 4px 18px rgba(18, 48, 90, 0.08);
+    background: #fff;
+}
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 0;
+}
+th, td {
+    border: 1px solid #abc;
+    padding: 8px 14px;
+    text-align: center;
+    font-size: 1.05rem;
+    background: #fff;
+    vertical-align: middle;
+    font-weight: 400; /* normal by default */
+}
+th {
+    background: #e3f1fc;
+    color: #456;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+.highlight {
+    background: #ffe7ba !important;
+}
+.highlight .time-text,
+.highlight .date-text {
+    font-weight: 700 !important;
+    color: #2a261f;
+}
+.time-date-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.time-text {
+    font-weight: 400;
+    font-size: 1.1rem;
+    color: #222;
+}
+.date-text {
+    font-size: 0.75rem;
+    color: #777;
+    line-height: 1;
+    font-weight: 400;
+}
+</style>
+</head>
+<body>
+<div class="date-header" id="currentDate"></div>
+<div class="header"></div>
+<div class="timezone-fixed">
+    <div class="timezone-container">
+        <div class="tz-card">
+            <div class="tz-label">India (IST)</div>
+            <div class="tz-time" id="istTime"></div>
+            <div class="tz-date" id="istDate"></div>
+            <div class="tz-zone">Asia/Kolkata</div>
+        </div>
+        <div class="tz-card">
+            <div class="tz-label">UTC</div>
+            <div class="tz-time" id="utcTime"></div>
+            <div class="tz-date" id="utcDate"></div>
+            <div class="tz-zone">Coordinated Universal Time</div>
+        </div>
+        <div class="tz-card">
+            <div class="tz-label">Eastern US (EST)</div>
+            <div class="tz-time" id="estTime"></div>
+            <div class="tz-date" id="estDate"></div>
+            <div class="tz-zone">America/New_York</div>
+        </div>
+    </div>
+</div>
+<div class="table-section" id="tableSection">
+    <div class="table-scroll-container" id="tableScrollContainer">
+        <table>
+            <thead>
+                <tr>
+                    <th>IST</th>
+                    <th>UTC</th>
+                    <th>EST</th>
+                </tr>
+            </thead>
+            <tbody id="timeTableBody"></tbody>
+        </table>
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment-timezone/0.5.33/moment-timezone-with-data.min.js"></script>
+<script>
+    function showDate() {
+        var today = new Date();
+        var options = { year: 'numeric', month: 'short', day: 'numeric' };
+        document.getElementById('currentDate').innerText = today.toLocaleDateString(undefined, options);
+    }
+
+    function updateClocks() {
+        document.getElementById('istTime').textContent = moment().tz("Asia/Kolkata").format('HH:mm:ss');
+        document.getElementById('istDate').textContent = moment().tz("Asia/Kolkata").format('MMM DD, YYYY');
+        document.getElementById('utcTime').textContent = moment().utc().format('HH:mm:ss');
+        document.getElementById('utcDate').textContent = moment().utc().format('MMM DD, YYYY');
+        document.getElementById('estTime').textContent = moment().tz("America/New_York").format('HH:mm:ss');
+        document.getElementById('estDate').textContent = moment().tz("America/New_York").format('MMM DD, YYYY');
+    }
+    setInterval(updateClocks, 1000);
+    updateClocks();
+    showDate();
+
+    function showTable() {
+        let timesIST = [];
+        let baseIST = moment().tz("Asia/Kolkata").startOf('day');
+        for(let i=0; i<48; i++) {
+            timesIST.push(baseIST.clone().add(i*30, 'minutes'));
+        }
+        let nowIST = moment().tz("Asia/Kolkata");
+        let nextIdx = timesIST.findIndex(t => nowIST.isBefore(t));
+        nextIdx = nextIdx === -1 ? timesIST.length - 1 : nextIdx;
+        let highlightIdx = [nextIdx - 1, nextIdx];
+        let tbody = '';
+        timesIST.forEach((time, idx) => {
+            let utc = time.clone().tz("UTC");
+            let est = time.clone().tz("America/New_York");
+            let trClass = highlightIdx.includes(idx) ? "highlight" : "";
+            tbody += `<tr class="${trClass}" id="row${idx}">
+                <td>
+                    <div class="time-date-wrapper">
+                        <div class="time-text">${time.format('HH:mm')}</div>
+                        <div class="date-text">${time.format('MMM DD, YYYY')}</div>
+                    </div>
+                </td>
+                <td>
+                    <div class="time-date-wrapper">
+                        <div class="time-text">${utc.format('HH:mm')}</div>
+                        <div class="date-text">${utc.format('MMM DD, YYYY')}</div>
+                    </div>
+                </td>
+                <td>
+                    <div class="time-date-wrapper">
+                        <div class="time-text">${est.format('HH:mm')}</div>
+                        <div class="date-text">${est.format('MMM DD, YYYY')}</div>
+                    </div>
+                </td>
+            </tr>`;
+        });
+        document.getElementById('timeTableBody').innerHTML = tbody;
+        setTimeout(() => {
+            let row = document.getElementById('row' + (nextIdx-1));
+            if(row) {
+                let container = document.getElementById('tableScrollContainer');
+                container.scrollTop = row.offsetTop - container.offsetHeight/2 + row.offsetHeight/2;
+            }
+        }, 100);
+    }
+    showTable();
+</script>
+</body>
+</html>
